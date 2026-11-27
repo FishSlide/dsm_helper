@@ -25,11 +25,12 @@ jobs:
           def wf(p, s):
               open(p, "w", encoding="utf-8").write(s)
 
-          # 1. pubspec.yaml: 移除穿山甲广告 SDK
+          # 1. pubspec.yaml: 移除穿山甲广告 SDK 并锁定兼容的 wave 0.2.2
           s = rf("pubspec.yaml")
           s = re.sub(r"description:.*", "description: 适用于群晖DSM 6.x/7.x的去广告纯净版手机助手", s, count=1)
           s = re.sub(r"version:\s*0\.0\.154\+154", "version: 0.0.155+155", s)
           s = re.sub(r"^\s*pangle_flutter:.*\n", "", s, flags=re.MULTILINE)
+          s = s.replace("wave: ^0.2.2", "wave: 0.2.2")
           wf("pubspec.yaml", s)
 
           # 2. lib/main.dart: 移除开屏广告、域名优选阻塞与 VIP 校验
@@ -176,7 +177,7 @@ jobs:
           PYEOF
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
