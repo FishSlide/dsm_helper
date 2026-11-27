@@ -1,0 +1,207 @@
+name: Build Pure DSM Helper APK
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-pure-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone latest upstream from Gitee
+        run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
+
+      - name: Strip ads, upgrade Android build & harden DSM 7.4.1 parsing
+        working-directory: upstream
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+
+          def rf(p):
+              return open(p, "r", encoding="utf-8").read()
+
+          def wf(p, s):
+              open(p, "w", encoding="utf-8").write(s)
+
+          # 1. pubspec.yaml: 移除穿山甲广告 SDK
+          s = rf("pubspec.yaml")
+          s = re.sub(r"description:.*", "description: 适用于群晖DSM 6.x/7.x的去广告纯净版手机助手", s, count=1)
+          s = re.sub(r"version:\s*0\.0\.154\+154", "version: 0.0.155+155", s)
+          s = re.sub(r"^\s*pangle_flutter:.*\n", "", s, flags=re.MULTILINE)
+          wf("pubspec.yaml", s)
+
+          # 2. lib/main.dart: 移除开屏广告、域名优选阻塞与 VIP 校验
+          s = rf("lib/main.dart").replace("import 'package:pangle_flutter/pangle_flutter.dart';\n", "")
+          pat = re.compile(r"  Future<String> getBestDomain\(List<String> domains\) async \{.*?await FlutterDownloader\.initialize", re.DOTALL)
+          rep = """  WidgetsFlutterBinding.ensureInitialized();
+            String agreement = await Util.getStorage("agreement");
+            Log.init();
+            Util.vipForever = true;
+            if (agreement != null && agreement == "1") {
+              try {
+                registerWxApi(appId: "wxabdf23571f34b49b", universalLink: "https://dsm.apaipai.top/app/").then((value) {
+                  stopLog();
+                });
+                Util.isWechatInstalled = await isWeChatInstalled;
+              } catch (e) {}
+            }
+            await FlutterDownloader.initialize"""
+          assert pat.search(s), "main.dart pattern mismatch"
+          wf("lib/main.dart", pat.sub(rep, s, count=1))
+
+          # 3. lib/util/function.dart: 默认永久免广告 + 增强 DSM 7.4.1 版本号解析容错
+          s = rf("lib/util/function.dart").replace("static bool vipForever = false;", "static bool vipForever = true;")
+          old_sv = """  static String systemVersion(String version) {
+              int index = version.indexOf("DSM");
+              version = version.substring(index + 4);
+              Util.version = int.parse(version.split(".").first);
+              return version;
+            }"""
+          new_sv = """  static String systemVersion(String version) {
+              if (version == null || version.isEmpty) return "";
+              int index = version.indexOf("DSM");
+              if (index != -1 && version.length > index + 4) {
+                version = version.substring(index + 4).trim();
+              }
+              int parsed = int.tryParse(version.split(".").first.replaceAll(RegExp(r'[^0-9]'), ''));
+              if (parsed != null) Util.version = parsed;
+              return version;
+            }"""
+          assert old_sv in s, "function.dart systemVersion mismatch"
+          wf("lib/util/function.dart", s.replace(old_sv, new_sv, 1))
+
+          # 4. 移除设置页「关闭广告」入口
+          s = rf("lib/pages/setting/setting.dart").replace("import 'package:dsm_helper/pages/setting/vip.dart';\n", "")
+          t1 = """              if (Util.notReviewAccount && Util.vipExpireTime.difference(DateTime.now()).inDays < 7 && !Util.vipForever)
+                          SettingButton(
+                            name: "关闭广告",
+                            icon: "no_ad",
+                            onPressed: () async {
+                              Navigator.of(context)
+                                  .push(
+                                CupertinoPageRoute(
+                                  builder: (context) {
+                                    return Vip();
+                                  },
+                                  settings: RouteSettings(name: "vip"),
+                                ),
+                              )
+                                  .then((value) {
+                                setState(() {});
+                              });
+                            },
+                          )"""
+          assert t1 in s, "setting.dart mismatch"
+          wf("lib/pages/setting/setting.dart", s.replace(t1, ""))
+
+          s = rf("lib/pages/setting/helper_setting.dart").replace("import 'package:dsm_helper/pages/setting/vip.dart';\n", "")
+          t2 = """          if (Util.notReviewAccount)
+                      NeuButton(
+                        onPressed: () {
+                          Navigator.of(context).push(CupertinoPageRoute(
+                              builder: (context) {
+                                return Vip();
+                              },
+                              settings: RouteSettings(name: "vip")));
+                        },
+                        // margin: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        padding: EdgeInsets.all(20),
+                        decoration: NeumorphicDecoration(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        bevel: 20,
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/icons/no_ad.png",
+                              width: 25,
+                            ),
+                            SizedBox(
+                              width: 8,
+                            ),
+                            Text(
+                              "关闭广告",
+                              style: TextStyle(fontSize: 16),
+                            ),
+                          ],
+                        ),
+                      ),"""
+          assert t2 in s, "helper_setting.dart mismatch"
+          wf("lib/pages/setting/helper_setting.dart", s.replace(t2, ""))
+
+          # 5. 移除首次启动广告弹窗 & 官方服务器自动更新检测
+          s = rf("lib/pages/dashborad/dashboard.dart")
+          i0 = s.index("  showFirstLaunchDialog() async {")
+          i1 = s.index("\n  }\n", i0) + len("\n  }\n")
+          wf("lib/pages/dashborad/dashboard.dart", s[:i0] + "  showFirstLaunchDialog() async {}\n" + s[i1:])
+
+          for path, sig in [
+              ("lib/pages/home.dart", "  getData() async {\n    if (Platform.isAndroid) {"),
+              ("lib/pages/login/login.dart", "  checkUpdate() async {\n    if (Platform.isAndroid) {"),
+          ]:
+              s = rf(path)
+              assert sig in s, f"{path} mismatch"
+              wf(path, s.replace(sig, sig.replace("if (Platform.isAndroid) {", "return;\n    if (Platform.isAndroid) {"), 1))
+
+          # 6. 删除广告与 VIP 相关源码文件
+          for p in [
+              "lib/pages/setting/vip.dart",
+              "lib/pages/setting/vip_login.dart",
+              "lib/pages/setting/vip_record.dart",
+              "lib/models/setting/vip_record_model.dart",
+          ]:
+              if os.path.exists(p):
+                  os.remove(p)
+
+          # 7. 升级 Android 构建配置、SDK 34 与独立包名
+          wf("android/gradle/wrapper/gradle-wrapper.properties",
+             "distributionBase=GRADLE_USER_HOME\ndistributionPath=wrapper/dists\nzipStoreBase=GRADLE_USER_HOME\nzipStorePath=wrapper/dists\ndistributionUrl=https\\://services.gradle.org/distributions/gradle-7.6.3-all.zip\n")
+
+          s = rf("android/build.gradle")
+          s = s.replace("classpath 'com.android.tools.build:gradle:4.1.0'", "classpath 'com.android.tools.build:gradle:7.3.1'")
+          s = s.replace("ext.kotlin_version = '1.8.0'", "ext.kotlin_version = '1.8.22'")
+          wf("android/build.gradle", s)
+
+          s = rf("android/app/build.gradle")
+          s = s.replace("compileSdkVersion 33", "compileSdkVersion 34").replace("targetSdkVersion 33", "targetSdkVersion 34")
+          s = s.replace('applicationId "fit.flutter.dsm_helper"', 'applicationId "fit.flutter.dsm_helper.pure"')
+          wf("android/app/build.gradle", s)
+
+          s = rf("android/app/src/main/AndroidManifest.xml").replace('android:label="群晖助手"', 'android:label="群晖助手纯净版"')
+          wf("android/app/src/main/AndroidManifest.xml", s)
+          print("Patch complete!")
+          PYEOF
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter 3.7.12
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.7.12'
+          channel: 'stable'
+          cache: true
+
+      - name: Generate signing key & build APK
+        working-directory: upstream
+        run: |
+          mkdir -p android/keystore
+          keytool -genkey -v -keystore android/keystore/pure_release.jks \
+            -alias pure -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass dsmhelperpure -keypass dsmhelperpure \
+            -dname "CN=DSM Helper Pure, OU=Community, O=Pure, L=Local, S=Local, C=CN"
+          printf "storePassword=dsmhelperpure\nkeyPassword=dsmhelperpure\nkeyAlias=pure\nstoreFile=../keystore/pure_release.jks\n" > android/key.properties
+          flutter pub get
+          flutter build apk --release --no-sound-null-safety
+
+      - name: Upload Pure Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsm-helper-pure-android-apk
+          path: upstream/build/app/outputs/flutter-apk/app-release.apk
