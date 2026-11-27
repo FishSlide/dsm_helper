@@ -13,7 +13,7 @@ jobs:
       - name: Clone latest upstream from Gitee
         run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
 
-      - name: Strip ads, upgrade Android build & harden DSM 7.4.1 parsing
+      - name: Strip ads, upgrade Android build & fix DSM 7.4.1 / Container Manager detail
         working-directory: upstream
         run: |
           python3 - << 'PYEOF'
@@ -28,7 +28,7 @@ jobs:
           # 1. pubspec.yaml: 移除穿山甲广告 SDK 并锁定兼容的 wave 0.2.2
           s = rf("pubspec.yaml")
           s = re.sub(r"description:.*", "description: 适用于群晖DSM 6.x/7.x的去广告纯净版手机助手", s, count=1)
-          s = re.sub(r"version:\s*0\.0\.154\+154", "version: 0.0.155+155", s)
+          s = re.sub(r"version:\s*0\.0\.154\+154", "version: 0.0.156+156", s)
           s = re.sub(r"^\s*pangle_flutter:.*\n", "", s, flags=re.MULTILINE)
           s = s.replace("wave: ^0.2.2", "wave: 0.2.2")
           wf("pubspec.yaml", s)
@@ -173,6 +173,85 @@ jobs:
 
           s = rf("android/app/src/main/AndroidManifest.xml").replace('android:label="群晖助手"', 'android:label="群晖助手纯净版"')
           wf("android/app/src/main/AndroidManifest.xml", s)
+
+          # 8. 修复 Container Manager 容器详情页空字段导致灰屏
+          p = "lib/pages/docker/detail.dart"
+          s = rf(p)
+          i0 = s.index("  getData() async {")
+          i1 = s.index("  Widget _buildPortItem(port) {")
+          new_getdata = """  getData() async {
+              try {
+                var res = await Api.dockerDetail(widget.name, "get");
+                if (res != null && res['success'] == true) {
+                  Map data = (res['data'] is Map) ? res['data'] : {};
+                  Map profile = (data['profile'] is Map) ? data['profile'] : {};
+                  Map details = (data['details'] is Map) ? data['details'] : {};
+                  var rawCmd = details['exe_cmd'] ?? profile['cmd'];
+                  if (!mounted) return;
+                  setState(() {
+                    loading = false;
+                    ports = (profile['port_bindings'] is List) ? profile['port_bindings'] : [];
+                    networks = (profile['network'] is List) ? profile['network'] : [];
+                    volumes = (profile['volume_bindings'] is List) ? profile['volume_bindings'] : [];
+                    envs = (profile['env_variables'] is List) ? profile['env_variables'] : [];
+                    memory = (profile['memory_limit'] is num) ? profile['memory_limit'].toInt() : 0;
+                    shortcut = (profile['shortcut'] is Map) ? profile['shortcut'] : {};
+                    cpuPriority = (profile['cpu_priority'] is num) ? profile['cpu_priority'].toInt() : 0;
+                    links = (profile['links'] is List) ? profile['links'] : [];
+                    memoryPercent = (details['memoryPercent'] is num) ? details['memoryPercent'] * 1.0 : 0.0;
+                    upTime = (details['up_time'] is num) ? details['up_time'].toInt() : 0;
+                    status = "${details['status'] ?? ''}";
+                    cmd = (rawCmd is List) ? rawCmd.join(' ') : "${rawCmd ?? ''}";
+                  });
+                  var process = await Api.dockerDetail(widget.name, "get_process");
+                  if (mounted && process != null && process['success'] == true && process['data'] is Map && process['data']['processes'] is List) {
+                    setState(() {
+                      processes = process['data']['processes'];
+                    });
+                  }
+                  getLogDates();
+                } else {
+                  if (mounted) setState(() { loading = false; });
+                  Util.toast("获取详情失败");
+                }
+              } catch (e) {
+                if (mounted) setState(() { loading = false; });
+                Util.toast("解析容器详情失败");
+              }
+            }
+
+            getLogDates() async {
+              var res = await Api.dockerLog(widget.name, "get_date_list");
+              if (mounted && res != null && res['success'] == true && res['data'] is Map && res['data']['dates'] is List) {
+                setState(() {
+                  logDates = res['data']['dates'];
+                  if (logDates.length > 0) selectedDate = "${logDates[0]}";
+                });
+                if (selectedDate.isNotEmpty) getLog();
+              }
+            }
+
+            getLog() async {
+              var log = await Api.dockerLog(widget.name, "get", date: selectedDate);
+              if (mounted && log != null && log['success'] == true && log['data'] is Map && log['data']['logs'] is List) {
+                setState(() {
+                  logs = log['data']['logs'];
+                });
+              }
+            }
+
+          """
+          s = s[:i0] + new_getdata + s[i1:]
+          s = s.replace("Util.formatSize(process['memory'], fixed: 0)", "Util.formatSize((process['memory'] is num) ? process['memory'].toInt() : 0, fixed: 0)")
+          s = s.replace("Text(process['command'])", 'Text("${process[\'command\'] ?? \'\'}")')
+          s = s.replace("Text(log['text'])", 'Text("${log[\'text\'] ?? \'\'}")')
+          s = s.replace('"${str.substring(5)}"', '"${str.length > 5 ? str.substring(5) : str}"')
+          s = s.replace('"${str.substring(0, 4)}"', '"${str.length >= 4 ? str.substring(0, 4) : \'\'}"')
+          s = s.replace("DateTime.fromMillisecondsSinceEpoch(upTime * 1000).timeAgo,", '(upTime != null && upTime > 0) ? DateTime.fromMillisecondsSinceEpoch(upTime * 1000).timeAgo : "未运行",')
+          shortcut_pat = re.compile(r"shortcut\['enable_shortcut'\].*?: \"无\",", re.DOTALL)
+          assert shortcut_pat.search(s), "shortcut regex not found"
+          s = shortcut_pat.sub('(shortcut != null && shortcut[\'enable_shortcut\'] == true) ? ((shortcut[\'enable_status_page\'] == true) ? "状态页面" : (shortcut[\'enable_web_page\'] == true ? "${shortcut[\'web_page_url\'] ?? \'\'}" : "")) : "无",', s, count=1)
+          wf(p, s)
           print("Patch complete!")
           PYEOF
 
