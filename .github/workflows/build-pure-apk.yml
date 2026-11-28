@@ -13,17 +13,17 @@ jobs:
       - name: Clone latest upstream from Gitee
         run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
 
-      - name: Apply v0.0.159 Pure Patch (Cold-start speed optimization + cache-first dashboard)
+      - name: Apply v0.0.160 Pure Patch (Completely strip fluwx WeChat SDK)
         working-directory: upstream
         run: |
-          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v159.py
+          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v160.py
           aW1wb3J0IG9zLCByZSwgc3RydWN0LCB6bGliCgpkZWYgcmYocCk6CiAgICByZXR1cm4gb3BlbihwLCAiciIsIGVuY29kaW5nPSJ1
           dGYtOCIpLnJlYWQoKQoKZGVmIHdmKHAsIHMpOgogICAgb3MubWFrZWRpcnMob3MucGF0aC5kaXJuYW1lKHApIG9yICIuIiwgZXhp
           c3Rfb2s9VHJ1ZSkKICAgIG9wZW4ocCwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShzKQoKIyAxLiBwdWJzcGVjLnlhbWw6
           IOenu+mZpOepv+WxseeUsuW5v+WRiiBTREvjgIHplIHlrpogd2F2ZSAwLjIuMuOAgeWNh+eJiOacrOWPt+iHsyAwLjAuMTU3KzE1
           NwpzID0gcmYoInB1YnNwZWMueWFtbCIpCnMgPSByZS5zdWIociJkZXNjcmlwdGlvbjouKiIsICJkZXNjcmlwdGlvbjog6YCC55So
           5LqO576k5pmWRFNNIDYueC83LnjnmoTljrvlub/lkYrnuq/lh4DniYjmiYvmnLrliqnmiYsiLCBzLCBjb3VudD0xKQpzID0gcmUu
-          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTU5KzE1OSIsIHMpCnMgPSByZS5zdWIociJe
+          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTYwKzE2MCIsIHMpCnMgPSByZS5zdWIociJe
           XHMqcGFuZ2xlX2ZsdXR0ZXI6LipcbiIsICIiLCBzLCBmbGFncz1yZS5NVUxUSUxJTkUpCnMgPSBzLnJlcGxhY2UoIndhdmU6IF4w
           LjIuMiIsICJ3YXZlOiAwLjIuMiIpCndmKCJwdWJzcGVjLnlhbWwiLCBzKQoKIyAyLiBsaWIvbWFpbi5kYXJ0OiDnp7vpmaTlvIDl
           sY/lub/lkYrjgIHln5/lkI3kvJjpgInpmLvloZ7kuI4gVklQIOagoemqjApzID0gcmYoImxpYi9tYWluLmRhcnQiKS5yZXBsYWNl
@@ -787,11 +787,36 @@ jobs:
           ZXlEYXRhLCBqc29uRW5jb2RlKHJlcykpOwogICAgICB9IGNhdGNoIChlKSB7fQoKICAgICAgc2V0U3RhdGUoKCkgewogICAgICAg
           IGxvYWRpbmcgPSBmYWxzZTsKICAgICAgICBzdWNjZXNzID0gdHJ1ZTsKICAgICAgfSk7IiIiCmFzc2VydCBvbGRfZ2V0ZGF0YV9z
           dGFydCBpbiBkLCAiZGFzaGJvYXJkIGdldERhdGEgc3RhcnQgbm90IGZvdW5kIgpkID0gZC5yZXBsYWNlKG9sZF9nZXRkYXRhX3N0
-          YXJ0LCBuZXdfZ2V0ZGF0YV9zdGFydCwgMSkKCndmKCJsaWIvcGFnZXMvZGFzaGJvcmFkL2Rhc2hib2FyZC5kYXJ0IiwgZCkKcHJp
-          bnQoIkFMTCB2MC4wLjE1OSBQQVRDSEVTIEFQUExJRUQgU1VDQ0VTU0ZVTExZISIpCg==
+          YXJ0LCBuZXdfZ2V0ZGF0YV9zdGFydCwgMSkKCndmKCJsaWIvcGFnZXMvZGFzaGJvcmFkL2Rhc2hib2FyZC5kYXJ0IiwgZCkKIyAx
+          My4g5b275bqV56e76ZmkIGZsdXd4IOW+ruS/oSBTREsg5Y+K5YW25YWo6YOo5byV55SoICh2MC4wLjE2MCkKIyAxM2EuIHB1YnNw
+          ZWMueWFtbApwcyA9IHJmKCJwdWJzcGVjLnlhbWwiKQpwcyA9IHJlLnN1YihyIl5ccypmbHV3eDouKlxuIiwgIiIsIHBzLCBmbGFn
+          cz1yZS5NVUxUSUxJTkUpCndmKCJwdWJzcGVjLnlhbWwiLCBwcykKCiMgMTNiLiBBbmRyb2lkTWFuaWZlc3QueG1sOiDnp7vpmaTl
+          vq7kv6HljIXlkI3mn6Xor6Llo7DmmI4KYW0gPSByZigiYW5kcm9pZC9hcHAvc3JjL21haW4vQW5kcm9pZE1hbmlmZXN0LnhtbCIp
+          CmFtID0gcmUuc3ViKHInXHMqPHF1ZXJpZXM+XHMqPHBhY2thZ2UgYW5kcm9pZDpuYW1lPSJjb21cLnRlbmNlbnRcLm1tIlxzKi8+
+          XHMqPC9xdWVyaWVzPicsICIiLCBhbSwgZmxhZ3M9cmUuRE9UQUxMKQp3ZigiYW5kcm9pZC9hcHAvc3JjL21haW4vQW5kcm9pZE1h
+          bmlmZXN0LnhtbCIsIGFtKQoKIyAxM2MuIGxpYi9tYWluLmRhcnQ6IOenu+mZpCBmbHV3eCDlr7zlhaXkuI7lvq7kv6Hms6jlhozl
+          iJ3lp4vljJYKbSA9IHJmKCJsaWIvbWFpbi5kYXJ0IikKbSA9IG0ucmVwbGFjZSgiaW1wb3J0ICdwYWNrYWdlOmZsdXd4L2ZsdXd4
+          LmRhcnQnO1xuIiwgIiIpCm0gPSByZS5zdWIocidccyppZiBcKGFncmVlbWVudCAhPSBudWxsICYmIGFncmVlbWVudCA9PSAiMSJc
+          KSBcey4qP1xuICBcfScsICIiLCBtLCBjb3VudD0xLCBmbGFncz1yZS5ET1RBTEwpCndmKCJsaWIvbWFpbi5kYXJ0IiwgbSkKCiMg
+          MTNkLiBsaWIvcGFnZXMvbG9naW4vbG9naW4uZGFydDog56e76ZmkIGZsdXd4IOWvvOWFpeS4juW+ruS/oeazqOWGjOiwg+eUqAps
+          ZyA9IHJmKCJsaWIvcGFnZXMvbG9naW4vbG9naW4uZGFydCIpCmxnID0gbGcucmVwbGFjZSgiaW1wb3J0ICdwYWNrYWdlOmZsdXd4
+          L2ZsdXd4LmRhcnQnO1xuIiwgIiIpCmxnID0gcmUuc3ViKHInXHMqcmVnaXN0ZXJXeEFwaVwoW15cKV0qXCk7XG4nLCAiXG4iLCBs
+          ZykKd2YoImxpYi9wYWdlcy9sb2dpbi9sb2dpbi5kYXJ0IiwgbGcpCgojIDEzZS4gbGliL3BhZ2VzL2NvbW1vbi9pbWFnZV9wcmV2
+          aWV3LmRhcnQ6IOenu+mZpCBmbHV3eCDlr7zlhaXkuI7lvq7kv6HliIbkuqvmjInpkq4KaXAgPSByZigibGliL3BhZ2VzL2NvbW1v
+          bi9pbWFnZV9wcmV2aWV3LmRhcnQiKQppcCA9IGlwLnJlcGxhY2UoImltcG9ydCAncGFja2FnZTpmbHV3eC9mbHV3eC5kYXJ0Jztc
+          biIsICIiKQppcF9wYXQgPSByZS5jb21waWxlKAogICAgcidccypHZXN0dXJlRGV0ZWN0b3JcKFxzKm9uVGFwOlxzKlwoXClccypc
+          e1xzKldlQ2hhdEltYWdlIHdlY2hhdEltYWdlOy4qP2Fzc2V0cy9pY29ucy93ZWNoYXRcLnBuZyIsLio/XCksXHMqXCksPycsCiAg
+          ICByZS5ET1RBTEwsCikKYXNzZXJ0IGlwX3BhdC5zZWFyY2goaXApLCAiaW1hZ2VfcHJldmlldy5kYXJ0IHdlY2hhdCBzaGFyZSBi
+          dXR0b24gbm90IGZvdW5kIgp3ZigibGliL3BhZ2VzL2NvbW1vbi9pbWFnZV9wcmV2aWV3LmRhcnQiLCBpcF9wYXQuc3ViKCIiLCBp
+          cCwgY291bnQ9MSkpCgojIDEzZi4gbGliL3BhZ2VzL3NldHRpbmcvc2V0dGluZy5kYXJ0OiDnp7vpmaQgZmx1d3gg5a+85YWl5LiO
+          6Zi/5rS+5rS+5b6u5L+h5bCP56iL5bqP5Y+N6aaI6LCD55SoCnN0ID0gcmYoImxpYi9wYWdlcy9zZXR0aW5nL3NldHRpbmcuZGFy
+          dCIpCnN0ID0gc3QucmVwbGFjZSgiaW1wb3J0ICdwYWNrYWdlOmZsdXd4L2ZsdXd4LmRhcnQnO1xuIiwgIiIpCnN0ID0gc3QucmVw
+          bGFjZSgnbGF1bmNoV2VDaGF0TWluaVByb2dyYW0odXNlcm5hbWU6ICJnaF82YzA3NzEyZWYwZmIiKTsnLCAnVXRpbC50b2FzdCgi
+          57qv5YeA54mI5bey56e76Zmk5a6Y5pa55Y+N6aaI5YWl5Y+jIik7JykKd2YoImxpYi9wYWdlcy9zZXR0aW5nL3NldHRpbmcuZGFy
+          dCIsIHN0KQoKcHJpbnQoIkFMTCB2MC4wLjE2MCBQQVRDSEVTIEFQUExJRUQgU1VDQ0VTU0ZVTExZISIpCgo=
           B64EOF
-          python3 patch_v159.py
-          rm -f patch_v159.py
+          python3 patch_v160.py
+          rm -f patch_v160.py
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
