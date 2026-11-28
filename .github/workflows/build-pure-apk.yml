@@ -13,17 +13,17 @@ jobs:
       - name: Clone latest upstream from Gitee
         run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
 
-      - name: Apply v0.0.163 Pure Patch (Global Dio keep-alive pool, Note Station 3x speedup & UI redesign, lazy Docker images, Storage cache)
+      - name: Apply v0.0.164 Pure Patch (Deduplicate Android fingerprint prompt text)
         working-directory: upstream
         run: |
-          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v163.py
+          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v164.py
           aW1wb3J0IG9zLCByZSwgc3RydWN0LCB6bGliCgpkZWYgcmYocCk6CiAgICByZXR1cm4gb3BlbihwLCAiciIsIGVuY29kaW5nPSJ1
           dGYtOCIpLnJlYWQoKQoKZGVmIHdmKHAsIHMpOgogICAgb3MubWFrZWRpcnMob3MucGF0aC5kaXJuYW1lKHApIG9yICIuIiwgZXhp
           c3Rfb2s9VHJ1ZSkKICAgIG9wZW4ocCwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShzKQoKIyAxLiBwdWJzcGVjLnlhbWw6
           IOenu+mZpOepv+WxseeUsuW5v+WRiiBTREvjgIHplIHlrpogd2F2ZSAwLjIuMuOAgeWNh+eJiOacrOWPt+iHsyAwLjAuMTU3KzE1
           NwpzID0gcmYoInB1YnNwZWMueWFtbCIpCnMgPSByZS5zdWIociJkZXNjcmlwdGlvbjouKiIsICJkZXNjcmlwdGlvbjog6YCC55So
           5LqO576k5pmWRFNNIDYueC83LnjnmoTljrvlub/lkYrnuq/lh4DniYjmiYvmnLrliqnmiYsiLCBzLCBjb3VudD0xKQpzID0gcmUu
-          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTYzKzE2MyIsIHMpCnMgPSByZS5zdWIociJe
+          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTY0KzE2NCIsIHMpCnMgPSByZS5zdWIociJe
           XHMqcGFuZ2xlX2ZsdXR0ZXI6LipcbiIsICIiLCBzLCBmbGFncz1yZS5NVUxUSUxJTkUpCnMgPSBzLnJlcGxhY2UoIndhdmU6IF4w
           LjIuMiIsICJ3YXZlOiAwLjIuMiIpCndmKCJwdWJzcGVjLnlhbWwiLCBzKQoKIyAyLiBsaWIvbWFpbi5kYXJ0OiDnp7vpmaTlvIDl
           sY/lub/lkYrjgIHln5/lkI3kvJjpgInpmLvloZ7kuI4gVklQIOagoemqjApzID0gcmYoImxpYi9tYWluLmRhcnQiKS5yZXBsYWNl
@@ -1277,11 +1277,17 @@ jobs:
           ZXdCb2R5OyIsCiAgICAiICAgICAgICAgIGh0bWxDb250ZW50ID0gbmV3Qm9keTtcbiAgICAgICAgICBfbm90ZUNhY2hlW29iamVj
           dElkXSA9IHsndGl0bGUnOiBuZXdUaXRsZSwgJ2NvbnRlbnQnOiBuZXdCb2R5LCAnbXRpbWUnOiBEYXRlVGltZS5ub3coKS5taWxs
           aXNlY29uZHNTaW5jZUVwb2NoIH4vIDEwMDAsICd0YWcnOiB0YWdzfTsiLAogICAgMSwKKQp3ZigibGliL3BhZ2VzL25vdGVfc3Rh
-          dGlvbi9ub3RlX2RldGFpbC5kYXJ0IiwgbmQpCgpwcmludCgiQUxMIHYwLjAuMTYzIFBBVENIRVMgQVBQTElFRCBTVUNDRVNTRlVM
-          TFkhIikKCgoKCg==
+          dGlvbi9ub3RlX2RldGFpbC5kYXJ0IiwgbmQpCgojIDE3LiDkv67lpI3mjIfnurnnmbvlvZXlvLnnqpfph43lpI3mmL7npLrjgIzo
+          r7fop6bmkbgv5L2/55So5oyH57q55Lyg5oSf5Zmo44CN55qE6Zeu6aKYICh2MC4wLjE2NCkKZm9yIGZwIGluIFsibGliL3BhZ2Vz
+          L2xvZ2luL2F1dGhfcGFnZS5kYXJ0IiwgImxpYi9wYWdlcy9zZXR0aW5nL2hlbHBlcl9zZXR0aW5nLmRhcnQiXToKICAgIHR4dCA9
+          IHJmKGZwKQogICAgdHh0ID0gdHh0LnJlcGxhY2UoJ2Jpb21ldHJpY0hpbnQ6ICLlpoLmnpzpqozor4HlpLHotKU15qyh6K+3562J
+          5b6FMzDnp5LlkI7ph43or5UiLCcsICdiaW9tZXRyaWNIaW50OiAiIiwnKQogICAgdHh0ID0gdHh0LnJlcGxhY2UoImxvY2FsaXpl
+          ZFJlYXNvbjogJ+ivt+inpuaRuOaMh+e6ueS8oOaEn+WZqCcsIiwgImxvY2FsaXplZFJlYXNvbjogJ+mqjOivgei6q+S7veS7pei/
+          m+WFpee+pOaZluWKqeaJi+e6r+WHgOeJiCcsIikKICAgIHdmKGZwLCB0eHQpCgpwcmludCgiQUxMIHYwLjAuMTY0IFBBVENIRVMg
+          QVBQTElFRCBTVUNDRVNTRlVMTFkhIikKCgoKCgo=
           B64EOF
-          python3 patch_v163.py
-          rm -f patch_v163.py
+          python3 patch_v164.py
+          rm -f patch_v164.py
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
