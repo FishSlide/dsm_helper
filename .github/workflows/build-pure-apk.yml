@@ -13,17 +13,17 @@ jobs:
       - name: Clone latest upstream from Gitee
         run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
 
-      - name: Apply v0.0.160 Pure Patch (Completely strip fluwx WeChat SDK)
+      - name: Apply v0.0.161 Pure Patch (Even tab distribution + Storage Manager disk details)
         working-directory: upstream
         run: |
-          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v160.py
+          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v161.py
           aW1wb3J0IG9zLCByZSwgc3RydWN0LCB6bGliCgpkZWYgcmYocCk6CiAgICByZXR1cm4gb3BlbihwLCAiciIsIGVuY29kaW5nPSJ1
           dGYtOCIpLnJlYWQoKQoKZGVmIHdmKHAsIHMpOgogICAgb3MubWFrZWRpcnMob3MucGF0aC5kaXJuYW1lKHApIG9yICIuIiwgZXhp
           c3Rfb2s9VHJ1ZSkKICAgIG9wZW4ocCwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShzKQoKIyAxLiBwdWJzcGVjLnlhbWw6
           IOenu+mZpOepv+WxseeUsuW5v+WRiiBTREvjgIHplIHlrpogd2F2ZSAwLjIuMuOAgeWNh+eJiOacrOWPt+iHsyAwLjAuMTU3KzE1
           NwpzID0gcmYoInB1YnNwZWMueWFtbCIpCnMgPSByZS5zdWIociJkZXNjcmlwdGlvbjouKiIsICJkZXNjcmlwdGlvbjog6YCC55So
           5LqO576k5pmWRFNNIDYueC83LnjnmoTljrvlub/lkYrnuq/lh4DniYjmiYvmnLrliqnmiYsiLCBzLCBjb3VudD0xKQpzID0gcmUu
-          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTYwKzE2MCIsIHMpCnMgPSByZS5zdWIociJe
+          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTYxKzE2MSIsIHMpCnMgPSByZS5zdWIociJe
           XHMqcGFuZ2xlX2ZsdXR0ZXI6LipcbiIsICIiLCBzLCBmbGFncz1yZS5NVUxUSUxJTkUpCnMgPSBzLnJlcGxhY2UoIndhdmU6IF4w
           LjIuMiIsICJ3YXZlOiAwLjIuMiIpCndmKCJwdWJzcGVjLnlhbWwiLCBzKQoKIyAyLiBsaWIvbWFpbi5kYXJ0OiDnp7vpmaTlvIDl
           sY/lub/lkYrjgIHln5/lkI3kvJjpgInpmLvloZ7kuI4gVklQIOagoemqjApzID0gcmYoImxpYi9tYWluLmRhcnQiKS5yZXBsYWNl
@@ -813,10 +813,42 @@ jobs:
           dCIpCnN0ID0gc3QucmVwbGFjZSgiaW1wb3J0ICdwYWNrYWdlOmZsdXd4L2ZsdXd4LmRhcnQnO1xuIiwgIiIpCnN0ID0gc3QucmVw
           bGFjZSgnbGF1bmNoV2VDaGF0TWluaVByb2dyYW0odXNlcm5hbWU6ICJnaF82YzA3NzEyZWYwZmIiKTsnLCAnVXRpbC50b2FzdCgi
           57qv5YeA54mI5bey56e76Zmk5a6Y5pa55Y+N6aaI5YWl5Y+jIik7JykKd2YoImxpYi9wYWdlcy9zZXR0aW5nL3NldHRpbmcuZGFy
-          dCIsIHN0KQoKcHJpbnQoIkFMTCB2MC4wLjE2MCBQQVRDSEVTIEFQUExJRUQgU1VDQ0VTU0ZVTExZISIpCgo=
+          dCIsIHN0KQoKIyAxNC4g55WM6Z2i57uG6IqC5LyY5YyWICh2MC4wLjE2MSkKIyAxNGEuIOWwhueyvueugOS4uiAyfjMg5Liq5qCH
+          562+6aG155qEIDUg5Liq5qih5Z2X5YWo6YOo5pS55Li6IGlzU2Nyb2xsYWJsZTogZmFsc2XvvIzkvb/moIfnrb7lnYfljIDlsYXk
+          uK3liIbluIMKZm9yIGZwYXRoIGluIFsKICAgICJsaWIvcGFnZXMvY29udHJvbF9wYW5lbC9pbmZvL2luZm8uZGFydCIsCiAgICAi
+          bGliL3BhZ2VzL2NvbnRyb2xfcGFuZWwvbmV0d29yay9uZXR3b3JrLmRhcnQiLAogICAgImxpYi9wYWdlcy9jb250cm9sX3BhbmVs
+          L3Bvd2VyL3Bvd2VyLmRhcnQiLAogICAgImxpYi9wYWdlcy9sb2dfY2VudGVyL2xvZ19jZW50ZXIuZGFydCIsCiAgICAibGliL3Bh
+          Z2VzL3NlY3VyaXR5X3NjYW4vc2VjdXJpdHlfc2Nhbi5kYXJ0IiwKXToKICAgIHR4dCA9IHJmKGZwYXRoKQogICAgYXNzZXJ0ICJp
+          c1Njcm9sbGFibGU6IHRydWUsIiBpbiB0eHQsIGYiaXNTY3JvbGxhYmxlOiB0cnVlIG5vdCBmb3VuZCBpbiB7ZnBhdGh9IgogICAg
+          d2YoZnBhdGgsIHR4dC5yZXBsYWNlKCJpc1Njcm9sbGFibGU6IHRydWUsIiwgImlzU2Nyb2xsYWJsZTogZmFsc2UsIiwgMSkpCgoj
+          IDE0Yi4g5a2Y5YKo56m66Ze0566h55CG5ZGY44CM57O757uf5qaC5Ya144CN5bqV6YOo44CM56Gs55uY5L+h5oGv44CN5Y2h54mH
+          6KGl5YWo5a6M5pW056Gs55uY5YiX6KGo77yI5ZCr5Z6L5Y+3L+WuuemHjy/muKnluqYv5YGl5bq35bqm77yM5pSv5oyB54K55Ye7
+          5p+l55yLIFMuTS5BLlIuVC7vvIkKc20gPSByZigibGliL3BhZ2VzL3N0b3JhZ2VfbWFuYWdlci9zdG9yYWdlX21hbmFnZXIuZGFy
+          dCIpCm9sZF9iYXlfZW5kID0gIiIiICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBmb3IgKGludCBpID0gMDsg
+          aSA8IGludC5wYXJzZShlbnZbJ2JheV9udW1iZXInXSk7IGkrKykKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgIENvbnRhaW5lcigKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgaGVpZ2h0OiAyMCwKICAgICAg
+          ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgd2lkdGg6IDQwLAogICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICAgICBkZWNvcmF0aW9uOiBEYXNoZWREZWNvcmF0aW9uKAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICAgIGNvbG9yOiBkaXNrcy53aGVyZSgoZGlzaykgPT4gZGlza1snbnVtX2lkJ10gPT0gaSArIDEpLmxlbmd0aCA+
+          IDAgPyBDb2xvcnMuYmx1ZSA6IENvbG9ycy50cmFuc3BhcmVudCwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICBkYXNoZWRDb2xvcjogZGlza3Mud2hlcmUoKGRpc2spID0+IGRpc2tbJ251bV9pZCddID09IGkgKyAxKS5sZW5ndGgg
+          PiAwID8gQ29sb3JzLmJsdWUgOiBDb2xvcnMuZ3JleSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICBnYXA6IGRpc2tzLndoZXJlKChkaXNrKSA9PiBkaXNrWydudW1faWQnXSA9PSBpICsgMSkubGVuZ3RoID4gMCA/IDAuMSA6IDIs
+          CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBdLAogICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgICAgKSwiIiIKbmV3X2JheV9lbmQgPSBvbGRfYmF5X2VuZCArICIiIgogICAgICAgICAgICAgICAgICAgICAgICAg
+          ICAgICAgICAgU2l6ZWRCb3goCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGhlaWdodDogMTAsCiAgICAgICAg
+          ICAgICAgICAgICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgaWYgKGRpc2tzICE9
+          IG51bGwgJiYgZGlza3MuaXNOb3RFbXB0eSkKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLi4uZGlza3MubWFw
+          KChkKSA9PiBfYnVpbGREaXNrSXRlbShkKSkudG9MaXN0KCksCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBpZiAo
+          ZGlza3MgPT0gbnVsbCB8fCBkaXNrcy5pc0VtcHR5KQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0KCLm
+          moLml6Dnoaznm5jkv6Hmga8iLCBzdHlsZTogVGV4dFN0eWxlKGNvbG9yOiBDb2xvcnMuZ3JleSkpLCIiIgphc3NlcnQgb2xkX2Jh
+          eV9lbmQgaW4gc20sICJzdG9yYWdlX21hbmFnZXIuZGFydCBiYXkgYmxvY2sgbm90IGZvdW5kIgp3ZigibGliL3BhZ2VzL3N0b3Jh
+          Z2VfbWFuYWdlci9zdG9yYWdlX21hbmFnZXIuZGFydCIsIHNtLnJlcGxhY2Uob2xkX2JheV9lbmQsIG5ld19iYXlfZW5kLCAxKSkK
+          CnByaW50KCJBTEwgdjAuMC4xNjEgUEFUQ0hFUyBBUFBMSUVEIFNVQ0NFU1NGVUxMWSEiKQoKCg==
           B64EOF
-          python3 patch_v160.py
-          rm -f patch_v160.py
+          python3 patch_v161.py
+          rm -f patch_v161.py
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
