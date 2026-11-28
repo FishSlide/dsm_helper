@@ -13,7 +13,7 @@ jobs:
       - name: Clone latest upstream from Gitee
         run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
 
-      - name: Apply v0.0.168 Pure Patch (Upgrade built-in video player to LibVLC flutter_vlc_player 7.4.2)
+      - name: Apply v0.0.168 Pure Patch (Upgrade built-in video player to LibVLC flutter_vlc_player 7.2.0)
         working-directory: upstream
         run: |
           tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v168.py
@@ -1765,10 +1765,10 @@ jobs:
           cl9zYyBpbiBzY19zLCAic2hvcnRjdXRfbGlzdC5kYXJ0IE5vdGVTdGF0aW9uIGFuY2hvciBub3QgZm91bmQiCndmKCJsaWIvcGFn
           ZXMvZGFzaGJvcmFkL3Nob3J0Y3V0X2xpc3QuZGFydCIsIHNjX3MucmVwbGFjZShhbmNob3Jfc2MsIGRyaXZlX3NjX2Nhc2UgKyBh
           bmNob3Jfc2MsIDEpKQoKIyAxOS4g5pu/5o2i6ICB5penIGZwbGF5ZXIvaWprcGxheWVyIOS4uueOsOS7oyBMaWJWTEMg6Kej56CB
-          5YaF5qC4IChmbHV0dGVyX3ZsY19wbGF5ZXIgNy40LjIpICh2MC4wLjE2OCkKCiMgMTlhLiBwdWJzcGVjLnlhbWw6IOenu+mZpCBm
-          cGxheWVy77yM5byV5YWlIGZsdXR0ZXJfdmxjX3BsYXllciA3LjQuMgpwczIgPSByZigicHVic3BlYy55YW1sIikKcHMyID0gcmUu
+          5YaF5qC4IChmbHV0dGVyX3ZsY19wbGF5ZXIgNy4yLjApICh2MC4wLjE2OCkKCiMgMTlhLiBwdWJzcGVjLnlhbWw6IOenu+mZpCBm
+          cGxheWVy77yM5byV5YWlIGZsdXR0ZXJfdmxjX3BsYXllciA3LjIuMApwczIgPSByZigicHVic3BlYy55YW1sIikKcHMyID0gcmUu
           c3ViKHIiXHMqZnBsYXllcjpccypcblxzKnBhdGg6XHMqZnBsYXllclxzKlxuIiwgIlxuICBmbHV0dGVyX3ZsY19wbGF5ZXI6IDcu
-          NC4yXG4iLCBwczIpCmFzc2VydCAiZmx1dHRlcl92bGNfcGxheWVyOiA3LjQuMiIgaW4gcHMyLCAiRmFpbGVkIHRvIHJlcGxhY2Ug
+          Mi4wXG4iLCBwczIpCmFzc2VydCAiZmx1dHRlcl92bGNfcGxheWVyOiA3LjIuMCIgaW4gcHMyLCAiRmFpbGVkIHRvIHJlcGxhY2Ug
           ZnBsYXllciBpbiBwdWJzcGVjLnlhbWwiCndmKCJwdWJzcGVjLnlhbWwiLCBwczIpCgojIOWIoOmZpOW6n+W8g+eahCAxME1CIOiA
           geaXpyBmaWprcGxheWVyIEFBUgppZiBvcy5wYXRoLmV4aXN0cygiYW5kcm9pZC9hYXJzL2ZpamtwbGF5ZXItZnVsbC1yZWxlYXNl
           LmFhciIpOgogICAgb3MucmVtb3ZlKCJhbmRyb2lkL2FhcnMvZmlqa3BsYXllci1mdWxsLXJlbGVhc2UuYWFyIikKCiMgMTliLiDp
