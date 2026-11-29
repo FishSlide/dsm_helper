@@ -13,17 +13,17 @@ jobs:
       - name: Clone latest upstream from Gitee
         run: git clone --depth 1 https://gitee.com/apaipai/dsm_helper.git upstream
 
-      - name: Apply v0.0.171 Pure Patch (Upgrade built-in video player to LibVLC flutter_vlc_player 7.2.0)
+      - name: Apply v0.0.172 Pure Patch (Upgrade built-in video player to LibVLC flutter_vlc_player 7.2.0)
         working-directory: upstream
         run: |
-          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v171.py
+          tr -d ' \r\n' << 'B64EOF' | base64 -d > patch_v172.py
           aW1wb3J0IG9zLCByZSwgc3RydWN0LCB6bGliCgpkZWYgcmYocCk6CiAgICByZXR1cm4gb3BlbihwLCAiciIsIGVuY29kaW5nPSJ1
           dGYtOCIpLnJlYWQoKQoKZGVmIHdmKHAsIHMpOgogICAgb3MubWFrZWRpcnMob3MucGF0aC5kaXJuYW1lKHApIG9yICIuIiwgZXhp
           c3Rfb2s9VHJ1ZSkKICAgIG9wZW4ocCwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShzKQoKIyAxLiBwdWJzcGVjLnlhbWw6
           IOenu+mZpOepv+WxseeUsuW5v+WRiiBTREvjgIHplIHlrpogd2F2ZSAwLjIuMuOAgeWNh+eJiOacrOWPt+iHsyAwLjAuMTU3KzE1
           NwpzID0gcmYoInB1YnNwZWMueWFtbCIpCnMgPSByZS5zdWIociJkZXNjcmlwdGlvbjouKiIsICJkZXNjcmlwdGlvbjog6YCC55So
           5LqO576k5pmWRFNNIDYueC83LnjnmoTljrvlub/lkYrnuq/lh4DniYjmiYvmnLrliqnmiYsiLCBzLCBjb3VudD0xKQpzID0gcmUu
-          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTcxKzE3MSIsIHMpCnMgPSByZS5zdWIociJe
+          c3ViKHIidmVyc2lvbjpccyowXC4wXC4xNTRcKzE1NCIsICJ2ZXJzaW9uOiAwLjAuMTcyKzE3MiIsIHMpCnMgPSByZS5zdWIociJe
           XHMqcGFuZ2xlX2ZsdXR0ZXI6LipcbiIsICIiLCBzLCBmbGFncz1yZS5NVUxUSUxJTkUpCnMgPSBzLnJlcGxhY2UoIndhdmU6IF4w
           LjIuMiIsICJ3YXZlOiAwLjIuMiIpCndmKCJwdWJzcGVjLnlhbWwiLCBzKQoKIyAyLiBsaWIvbWFpbi5kYXJ0OiDnp7vpmaTlvIDl
           sY/lub/lkYrjgIHln5/lkI3kvJjpgInpmLvloZ7kuI4gVklQIOagoemqjApzID0gcmYoImxpYi9tYWluLmRhcnQiKS5yZXBsYWNl
@@ -2271,11 +2271,18 @@ jobs:
           dHJ1ZSkKICAgICAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICAgICAgcmVzdWx0Lm5vdEltcGxlbWVudGVkKCkK
           ICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgfSIiIgphc3NlcnQgb2xkX2NmZyBpbiBtYSwgIk1haW5BY3Rpdml0
           eS5rdCBjb25maWd1cmVGbHV0dGVyRW5naW5lIGFuY2hvciBub3QgZm91bmQiCndmKG1hX3BhdGgsIG1hLnJlcGxhY2Uob2xkX2Nm
-          ZywgbmV3X2NmZywgMSkpCgpwcmludCgiQUxMIHYwLjAuMTcxIFBBVENIRVMgQVBQTElFRCBTVUNDRVNTRlVMTFkhIikKCgoKCgoK
-          Cg==
+          ZywgbmV3X2NmZywgMSkpCgoKIyAyMS4g56e76Zmk6K6+572u6aG15peg55So55qE44CM6Zeu6aKY5Y+N6aaI44CN5oyJ6ZKu77yI
+          5Y6f5YWl5Y+j5oyH5ZCR6Zi/5rS+5rS+5a6Y5pa55b6u5L+h5bCP56iL5bqP77yJ77yM5L2/IDYg5Liq5Yqf6IO95Y2h54mH5ZGI
+          IDJ4MyDlr7nnp7DmjpLluIMgKHYwLjAuMTcyKQpzdF9mYiA9IHJmKCJsaWIvcGFnZXMvc2V0dGluZy9zZXR0aW5nLmRhcnQiKQpz
+          dF9mYiA9IHN0X2ZiLnJlcGxhY2UoImltcG9ydCAncGFja2FnZTpkc21faGVscGVyL3BhZ2VzL3NldHRpbmcvZmVlZGJhY2suZGFy
+          dCc7XG4iLCAiIikKZmJfcGF0ID0gcmUuY29tcGlsZShyJ1xzKlNldHRpbmdCdXR0b25cKFxzKm5hbWU6XHMqIumXrumimOWPjemm
+          iCIsW1xzXFNdKj9yZXR1cm4gRmVlZGJhY2tcKFwpO1xzKlx9XClcKTtccypcfVxzKlx9LFxzKlwpLCcpCmFzc2VydCBmYl9wYXQu
+          c2VhcmNoKHN0X2ZiKSwgInNldHRpbmcuZGFydCDpl67popjlj43ppoggYnV0dG9uIG5vdCBmb3VuZCIKc3RfZmIgPSBmYl9wYXQu
+          c3ViKCIiLCBzdF9mYiwgY291bnQ9MSkKd2YoImxpYi9wYWdlcy9zZXR0aW5nL3NldHRpbmcuZGFydCIsIHN0X2ZiKQoKcHJpbnQo
+          IkFMTCB2MC4wLjE3MiBQQVRDSEVTIEFQUExJRUQgU1VDQ0VTU0ZVTExZISIpCgoKCgoKCgo=
           B64EOF
-          python3 patch_v171.py
-          rm -f patch_v171.py
+          python3 patch_v172.py
+          rm -f patch_v172.py
 
       - name: Setup Java 17
         uses: actions/setup-java@v5
